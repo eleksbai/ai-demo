@@ -1,0 +1,12 @@
+.git
+.idea
+.agents
+.codex
+.venv
+.uv-cache
+__pycache__
+*.pyc
+data/chroma
+data/uploads
+data/logs
+tests

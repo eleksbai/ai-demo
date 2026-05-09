@@ -114,3 +114,46 @@ sudo systemctl status ai-demo
 ```bash
 journalctl -u ai-demo -f
 ```
+
+## Docker Compose 部署
+
+这是推荐的容器化部署方式。它会把上传文件、向量库和日志都持久化到宿主机 `./data`。
+
+### 1. 准备环境
+
+```bash
+cp .env.example .env
+```
+
+编辑 `.env`，至少填入：
+
+```env
+DASHSCOPE_API_KEY=你的_DashScope_API_Key
+```
+
+### 2. 启动
+
+```bash
+docker compose up --build -d
+```
+
+### 3. 访问
+
+```text
+http://127.0.0.1:8000
+```
+
+### 4. 数据持久化
+
+- 上传原文件保存在 `./data/uploads`
+- 向量库保存在 `./data/chroma`
+- 日志保存在 `./data/logs/app.log`
+- 文档目录保存在 `./data/documents.json`
+
+### 5. 常用命令
+
+```bash
+docker compose logs -f
+docker compose down
+docker compose down -v
+```
