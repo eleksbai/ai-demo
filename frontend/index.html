@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI 客服</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="sidebar">
+        <header class="brand">
+          <div>
+            <h1>AI 客服</h1>
+            <p>产品说明书问答</p>
+          </div>
+          <span id="sessionBadge" class="session-badge">连接中</span>
+        </header>
+
+        <nav class="main-nav" aria-label="主导航">
+          <button class="nav-item active" type="button" data-view="chat">对话</button>
+          <button class="nav-item" type="button" data-view="documents">说明书管理</button>
+        </nav>
+      </aside>
+
+      <section id="chatView" class="chat-panel app-view active">
+        <header class="chat-header">
+          <div>
+            <h2>客户咨询</h2>
+            <p>基于已导入的产品资料回答问题</p>
+          </div>
+          <label class="source-toggle">
+            <input id="sourceToggle" type="checkbox" />
+            <span>显示来源</span>
+          </label>
+        </header>
+
+        <div id="messages" class="messages"></div>
+
+        <form id="chatForm" class="composer">
+          <textarea
+            id="messageInput"
+            rows="2"
+            placeholder="请输入客户咨询的产品问题"
+          ></textarea>
+          <button id="sendButton" type="submit">发送</button>
+        </form>
+      </section>
+
+      <section id="documentsView" class="documents-view app-view">
+        <header class="section-header">
+          <div>
+            <h2>说明书管理</h2>
+            <p>上传、索引、刷新和删除说明书</p>
+          </div>
+          <button id="refreshButton" type="button">刷新</button>
+        </header>
+
+        <section class="upload-panel">
+          <label class="file-picker">
+            <input id="fileInput" type="file" accept=".pdf,.txt,.md,.docx" />
+            <span>选择说明书</span>
+          </label>
+          <button id="uploadButton" type="button">上传并索引</button>
+          <p id="uploadStatus" class="status"></p>
+        </section>
+
+        <section class="documents-panel">
+          <div class="panel-heading">
+            <h2>已上传说明书</h2>
+          </div>
+          <div id="documentList" class="document-list"></div>
+        </section>
+      </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

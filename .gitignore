@@ -1,0 +1,12 @@
+.env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.python-version
+.uv-cache/
+.idea/
+data/uploads/
+data/chroma/
+data/documents.json

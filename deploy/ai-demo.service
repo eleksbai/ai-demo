@@ -1,0 +1,17 @@
+[Unit]
+Description=AI Customer Service FastAPI app
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ai-demo
+Group=ai-demo
+WorkingDirectory=/opt/ai-demo
+EnvironmentFile=/opt/ai-demo/.env
+ExecStart=/opt/ai-demo/.venv/bin/uvicorn backend.main:app --host ${APP_HOST} --port ${APP_PORT}
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

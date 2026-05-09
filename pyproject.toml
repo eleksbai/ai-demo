@@ -1,0 +1,29 @@
+[project]
+name = "ai-customer-service"
+version = "0.1.0"
+description = "Local AI customer service MVP for product manual Q&A."
+requires-python = ">=3.11,<3.14"
+dependencies = [
+  "fastapi>=0.115.6",
+  "uvicorn[standard]>=0.34.0",
+  "python-dotenv>=1.0.1",
+  "pydantic-settings>=2.7.1",
+  "python-multipart>=0.0.20",
+  "langchain>=0.3.14",
+  "langchain-community>=0.3.14",
+  "langchain-chroma>=0.2.0",
+  "chromadb>=0.5.23",
+  "dashscope>=1.20.14",
+  "pypdf>=5.1.0",
+  "python-docx>=1.1.2",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3.4",
+  "httpx>=0.28.1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
