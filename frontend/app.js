@@ -86,6 +86,12 @@ function setChatStatus(text, isError = false) {
   els.chatStatus.style.color = isError ? "#b42318" : "";
 }
 
+function formatFileSize(size) {
+  if (!Number.isFinite(size) || size <= 0) return "未知大小";
+  if (size < 1024 * 1024) return `${Math.ceil(size / 1024)} KB`;
+  return `${(size / 1024 / 1024).toFixed(1)} MB`;
+}
+
 function renderDocuments() {
   els.documentList.innerHTML = "";
   if (!state.documents.length) {
@@ -98,12 +104,23 @@ function renderDocuments() {
     item.className = "document-item";
     item.innerHTML = `
       <span class="document-title"></span>
+      <span class="document-detail"></span>
       <span class="document-actions">
-        <span class="document-meta">${doc.chunk_count} 个片段</span>
-        <button class="delete-document" type="button">删除</button>
+        <span class="document-meta"></span>
+        <span class="document-buttons">
+          <button class="download-document" type="button">下载</button>
+          <button class="delete-document" type="button">删除</button>
+        </span>
       </span>
     `;
     item.querySelector(".document-title").textContent = doc.filename;
+    item.querySelector(".document-detail").textContent =
+      `${doc.source_type || "unknown"} · ${formatFileSize(doc.file_size)}`;
+    item.querySelector(".document-meta").textContent = `${doc.chunk_count} 个片段`;
+    item.querySelector(".download-document").addEventListener("click", (event) => {
+      event.stopPropagation();
+      window.location.href = `/api/documents/${doc.document_id}/download`;
+    });
     item.querySelector(".delete-document").addEventListener("click", (event) => {
       event.stopPropagation();
       deleteDocument(doc.document_id);
@@ -196,11 +213,22 @@ async function deleteDocument(documentId) {
   render();
 }
 
+function recentConversationHistory() {
+  return state.messages
+    .filter((message) => !message.pending && (message.role === "user" || message.role === "assistant"))
+    .slice(-6)
+    .map((message) => ({
+      role: message.role,
+      content: message.content,
+    }));
+}
+
 async function sendMessage(event) {
   event.preventDefault();
   const content = els.messageInput.value.trim();
   if (!content) return;
 
+  const history = recentConversationHistory();
   state.messages.push({ role: "user", content });
   state.messages.push({
     role: "assistant",
@@ -219,6 +247,7 @@ async function sendMessage(event) {
       body: JSON.stringify({
         message: content,
         show_sources: els.sourceToggle.checked,
+        history,
       }),
     });
     state.messages[state.messages.length - 1] = {

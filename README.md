@@ -7,11 +7,13 @@
 - 静态前端：`HTML + CSS + JS`，无构建步骤。
 - 后端：`FastAPI + LangChain + Chroma`。
 - 模型：阿里云 DashScope 通义千问。
-- 支持上传：`PDF / TXT / MD / DOCX`。
+- 支持上传：`PDF / TXT / MD / DOCX / PNG / JPG / JPEG / WEBP`。
 - 左侧导航分为 `对话` 和 `说明书管理`，默认进入对话。
 - 对话：面向客户咨询，不绑定某一本说明书，基于全局向量库回答产品问题。
-- 说明书管理：上传、索引、刷新和删除产品说明书。
+- 说明书管理：上传、索引、刷新、下载和删除产品说明书。
 - 上传的说明书全局共享，用于生成产品信息向量库。
+- 上传成功后保留原始文件，可从说明书列表下载；删除说明书会同步删除原文件和向量数据。
+- 上传前会校验文件大小、PDF 页数、可读文本、说明书特征和高风险提示词攻击内容，拒绝时返回明确原因。
 - 匿名会话：使用浏览器 cookie 保存 `session_id`，只用于隔离浏览器本地聊天历史。
 - 聊天历史：仅保存在浏览器 `localStorage`。
 - 来源展示：前端可开关回答来源片段。
@@ -46,6 +48,17 @@ cp .env.example .env
 
 ```env
 DASHSCOPE_API_KEY=你的_DashScope_API_Key
+```
+
+可选配置：
+
+```env
+DASHSCOPE_VISION_MODEL=qwen-vl-plus
+MAX_MANUAL_FILE_MB=20
+MAX_IMAGE_FILE_MB=10
+MAX_PDF_PAGES=100
+MIN_MANUAL_TEXT_CHARS=80
+MAX_MANUAL_TEXT_CHARS=500000
 ```
 
 启动服务：

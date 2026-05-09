@@ -37,12 +37,18 @@ class DocumentStore:
         filename: str,
         chunk_count: int,
         document_id: str | None = None,
+        file_size: int | None = None,
+        content_type: str | None = None,
+        source_type: str | None = None,
     ) -> DocumentInfo:
         document = DocumentInfo(
             document_id=document_id or uuid4().hex,
             filename=filename,
             chunk_count=chunk_count,
             created_at=datetime.now(timezone.utc).isoformat(),
+            file_size=file_size,
+            content_type=content_type,
+            source_type=source_type,
         )
         with self._lock:
             data = self._load()

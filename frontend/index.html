@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>AI 客服</title>
-    <link rel="stylesheet" href="/static/styles.css?v=20260509-2" />
+    <link rel="stylesheet" href="/static/styles.css?v=20260509-3" />
   </head>
   <body>
     <main class="app-shell">
@@ -59,7 +59,11 @@
 
         <section class="upload-panel">
           <label class="file-picker">
-            <input id="fileInput" type="file" accept=".pdf,.txt,.md,.docx" />
+            <input
+              id="fileInput"
+              type="file"
+              accept=".md,.txt,.pdf,.docx,.png,.jpg,.jpeg,.webp"
+            />
             <span>选择说明书</span>
           </label>
           <button id="uploadButton" type="button">上传并索引</button>
@@ -75,6 +79,6 @@
       </section>
     </main>
 
-    <script src="/static/app.js?v=20260509-2"></script>
+    <script src="/static/app.js?v=20260509-3"></script>
   </body>
 </html>

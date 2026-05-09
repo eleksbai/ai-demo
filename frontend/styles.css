@@ -113,6 +113,7 @@ h2 {
 .chat-header p,
 .status,
 .document-meta,
+.document-detail,
 .source-title {
   color: var(--muted);
   font-size: 13px;
@@ -229,12 +230,29 @@ h2 {
   font-weight: 650;
 }
 
+.document-detail {
+  display: block;
+  margin-top: 4px;
+}
+
 .document-actions {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   margin-top: 8px;
+}
+
+.document-buttons {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.download-document {
+  background: transparent;
+  color: var(--primary);
+  padding: 4px 0;
 }
 
 .delete-document {
