@@ -100,22 +100,22 @@ class RagService:
         documents = self._db().similarity_search(question, k=5)
         documents = [document for document in documents if document.page_content.strip()]
         if not documents:
-            return "说明书中未找到相关信息。", [] if show_sources else None
+            return "未找到相关产品信息。", [] if show_sources else None
 
         context = self._format_context(documents)
         prompt = (
-            "请只根据以下产品说明书片段回答用户问题。"
-            "如果片段中没有答案，必须回答“说明书中未找到相关信息。”\n\n"
-            f"说明书片段：\n{context}\n\n"
+            "请只根据以下产品资料片段回答用户问题。"
+            "如果片段中没有答案，必须回答“未找到相关产品信息。”\n\n"
+            f"产品资料片段：\n{context}\n\n"
             f"用户问题：{question}"
         )
         response = self._chat_model().invoke(
             [
-                SystemMessage(content="你是严谨的产品 AI 客服，只能依据说明书回答。"),
+                SystemMessage(content="你是严谨的产品 AI 客服，只能依据已导入的产品资料回答。"),
                 HumanMessage(content=prompt),
             ]
         )
-        answer = str(response.content).strip() or "说明书中未找到相关信息。"
+        answer = str(response.content).strip() or "未找到相关产品信息。"
         sources = self._sources(documents) if show_sources else None
         return answer, sources
 

@@ -278,6 +278,13 @@ h2 {
   border-bottom: 1px solid var(--border);
 }
 
+.chat-status {
+  min-height: 18px;
+  padding: 10px 20px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
 .source-toggle {
   display: inline-flex;
   align-items: center;
@@ -308,6 +315,10 @@ h2 {
 .message.assistant {
   background: var(--panel-soft);
   border: 1px solid var(--border);
+}
+
+.message.pending {
+  color: var(--muted);
 }
 
 .sources {

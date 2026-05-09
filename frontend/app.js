@@ -15,6 +15,7 @@ const els = {
   refreshButton: document.querySelector("#refreshButton"),
   documentList: document.querySelector("#documentList"),
   sourceToggle: document.querySelector("#sourceToggle"),
+  chatStatus: document.querySelector("#chatStatus"),
   messages: document.querySelector("#messages"),
   chatForm: document.querySelector("#chatForm"),
   messageInput: document.querySelector("#messageInput"),
@@ -31,15 +32,24 @@ function loadHistory() {
     return;
   }
   try {
-    state.messages = JSON.parse(localStorage.getItem(historyKey()) || "[]");
+    const savedMessages = JSON.parse(localStorage.getItem(historyKey()) || "[]");
+    state.messages = Array.isArray(savedMessages)
+      ? savedMessages.filter((message) => !message.pending)
+      : [];
   } catch {
     state.messages = [];
   }
 }
 
 function saveHistory() {
-  if (state.sessionId) {
-    localStorage.setItem(historyKey(), JSON.stringify(state.messages));
+  if (!state.sessionId) {
+    return;
+  }
+  try {
+    const persistedMessages = state.messages.filter((message) => !message.pending);
+    localStorage.setItem(historyKey(), JSON.stringify(persistedMessages));
+  } catch (error) {
+    console.warn("Failed to save chat history.", error);
   }
 }
 
@@ -69,6 +79,11 @@ async function api(path, options = {}) {
 function setStatus(text, isError = false) {
   els.uploadStatus.textContent = text;
   els.uploadStatus.style.color = isError ? "#b42318" : "";
+}
+
+function setChatStatus(text, isError = false) {
+  els.chatStatus.textContent = text;
+  els.chatStatus.style.color = isError ? "#b42318" : "";
 }
 
 function renderDocuments() {
@@ -106,7 +121,7 @@ function renderMessages() {
 
   state.messages.forEach((message) => {
     const bubble = document.createElement("article");
-    bubble.className = `message ${message.role}`;
+    bubble.className = `message ${message.role}${message.pending ? " pending" : ""}`;
     bubble.textContent = message.content;
 
     if (message.sources?.length) {
@@ -187,12 +202,18 @@ async function sendMessage(event) {
   if (!content) return;
 
   state.messages.push({ role: "user", content });
+  state.messages.push({
+    role: "assistant",
+    content: "正在查询产品资料...",
+    pending: true,
+  });
   els.messageInput.value = "";
   renderMessages();
-  saveHistory();
+  setChatStatus("正在向后端发送请求...");
 
   els.sendButton.disabled = true;
   try {
+    console.info("Sending chat request to backend.");
     const data = await api("/api/chat", {
       method: "POST",
       body: JSON.stringify({
@@ -200,13 +221,20 @@ async function sendMessage(event) {
         show_sources: els.sourceToggle.checked,
       }),
     });
-    state.messages.push({
+    state.messages[state.messages.length - 1] = {
       role: "assistant",
-      content: data.answer,
+      content: data.answer || "未找到相关产品信息。",
       sources: data.sources || [],
-    });
+    };
+    console.info("Backend chat response received.", data);
+    setChatStatus("后端已返回结果。");
   } catch (error) {
-    state.messages.push({ role: "assistant", content: error.message });
+    console.error("Chat request failed.", error);
+    state.messages[state.messages.length - 1] = {
+      role: "assistant",
+      content: error.message,
+    };
+    setChatStatus(`请求失败：${error.message}`, true);
   } finally {
     els.sendButton.disabled = false;
     saveHistory();
@@ -226,6 +254,12 @@ els.refreshButton.addEventListener("click", async () => {
   render();
 });
 els.chatForm.addEventListener("submit", sendMessage);
+els.messageInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    els.chatForm.requestSubmit();
+  }
+});
 
 (async function init() {
   try {

@@ -10,3 +10,4 @@ venv/
 data/uploads/
 data/chroma/
 data/documents.json
+data/logs/

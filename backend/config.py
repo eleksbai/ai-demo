@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     )
     chroma_dir: Path = Field(default=BASE_DIR / "data" / "chroma", alias="CHROMA_DIR")
     upload_dir: Path = Field(default=BASE_DIR / "data" / "uploads", alias="UPLOAD_DIR")
+    log_file: Path = Field(default=BASE_DIR / "data" / "logs" / "app.log", alias="LOG_FILE")
 
     model_config = SettingsConfigDict(extra="ignore", populate_by_name=True)
 
@@ -32,4 +33,5 @@ def get_settings() -> Settings:
     settings.upload_dir.mkdir(parents=True, exist_ok=True)
     settings.chroma_dir.mkdir(parents=True, exist_ok=True)
     settings.document_index_path.parent.mkdir(parents=True, exist_ok=True)
+    settings.log_file.parent.mkdir(parents=True, exist_ok=True)
     return settings
